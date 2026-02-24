@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Market Intelligence | Dynamic Pricing</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --accent:  #e94560;
+    --gold:    #f5a623;
+    --light:   #f8f9fa;
+    --card:    #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:#0f0f1a; color:#e0e0e0; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 40px 60px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header h1 { font-size:2.4rem; color:#fff; letter-spacing:2px; }
+  .header h1 span { color: var(--accent); }
+  .header p { color:#aaa; margin-top:8px; font-size:1rem; }
+  .header .meta { margin-top:16px; display:flex; gap:20px; flex-wrap:wrap; }
+  .header .meta span {
+    background:rgba(255,255,255,0.08); padding:6px 14px; border-radius:20px;
+    font-size:.82rem; color:#ccc;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px; padding:40px 60px 20px;
+  }
+  .kpi {
+    background:#1e1e30; border-radius:12px; padding:24px;
+    border-left:4px solid var(--accent); text-align:center;
+  }
+  .kpi .value { font-size:2rem; font-weight:700; color:var(--accent); }
+  .kpi .label { font-size:.85rem; color:#888; margin-top:6px; }
+
+  /* CHART */
+  .chart-section {
+    margin: 0 60px 40px;
+    background:#1e1e30; border-radius:16px; padding:30px;
+  }
+  .chart-section h2 { color:#fff; margin-bottom:20px; font-size:1.3rem; }
+  .chart-section canvas { max-height:320px; }
+
+  /* TABLE */
+  .table-section { padding: 0 60px 60px; }
+  .table-section h2 { color:#fff; margin-bottom:16px; font-size:1.3rem; }
+  .table-wrap { overflow-x:auto; border-radius:12px; }
+  table { width:100%; border-collapse:collapse; background:#1e1e30; }
+  th {
+    background:#16213e; color:#aaa; font-size:.78rem; letter-spacing:1px;
+    text-transform:uppercase; padding:14px 16px; text-align:left;
+  }
+  td { padding:12px 16px; border-bottom:1px solid #2a2a40; font-size:.88rem; }
+  tr:hover td { background:#252540; }
+  .price { font-weight:600; }
+  .cat-badge {
+    background:#0f3460; color:#7ec8e3; padding:3px 10px;
+    border-radius:12px; font-size:.75rem;
+  }
+  .badge { padding:2px 8px; border-radius:10px; font-size:.72rem; margin-left:6px; }
+  .alert-badge { background:#e94560; color:#fff; }
+
+  /* FOOTER */
+  footer {
+    text-align:center; padding:24px; color:#555; font-size:.8rem;
+    border-top:1px solid #2a2a40;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Automated <span>Market Intelligence</span></h1>
+  <p>Système de veille concurrentielle & Dynamic Pricing — Simulation e-commerce Beauté</p>
+  <div class="meta">
+    <span>Généré le 24/02/2026 07:55</span>
+    <span>Source simulée : Sephora / L'Oréal</span>
+    <span>50 produits analysés</span>
+    <span>3 alertes actives</span>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">50</div>
+    <div class="label">Produits surveillés</div>
+  </div>
+  <div class="kpi">
+    <div class="value" style="color:#e74c3c;">3</div>
+    <div class="label">Alertes Prix (>+10%)</div>
+  </div>
+  <div class="kpi">
+    <div class="value" style="color:#27ae60;">32</div>
+    <div class="label">Produits compétitifs</div>
+  </div>
+  <div class="kpi">
+    <div class="value" style="color:#f5a623;">
+      42.09€
+    </div>
+    <div class="label">Prix moyen concurrent</div>
+  </div>
+  <div class="kpi">
+    <div class="value">
+      40.66€
+    </div>
+    <div class="label">Notre prix moyen</div>
+  </div>
+</div>
+
+<div class="chart-section">
+  <h2>Prix moyens par catégorie — Concurrent vs Nous</h2>
+  <canvas id="barChart"></canvas>
+</div>
+
+<div class="table-section">
+  <h2>Tableau comparatif des 50 produits</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Catégorie</th><th>Produit</th>
+          <th>Prix Concurrent</th><th>Notre Prix</th><th>Écart %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td>1</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Crème Hydratante SPF30</td>
+            <td class="price">60.84 €</td>
+            <td class="price">52.12 €</td>
+            <td style="color:#27ae60;font-weight:700;">-14.33% </td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Sérum Vitamine C</td>
+            <td class="price">36.43 €</td>
+            <td class="price">33.16 €</td>
+            <td style="color:#27ae60;font-weight:700;">-8.98% </td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Masque Purifiant</td>
+            <td class="price">67.34 €</td>
+            <td class="price">69.54 €</td>
+            <td style="color:#f39c12;font-weight:700;">+3.27% </td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Contour des Yeux</td>
+            <td class="price">77.78 €</td>
+            <td class="price">67.94 €</td>
+            <td style="color:#27ae60;font-weight:700;">-12.65% </td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Fluide Anti-Âge</td>
+            <td class="price">46.27 €</td>
+            <td class="price">39.70 €</td>
+            <td style="color:#27ae60;font-weight:700;">-14.20% </td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Essence Éclat</td>
+            <td class="price">32.65 €</td>
+            <td class="price">32.21 €</td>
+            <td style="color:#f39c12;font-weight:700;">-1.35% </td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Crème Nuit Régénérante</td>
+            <td class="price">19.78 €</td>
+            <td class="price">17.87 €</td>
+            <td style="color:#27ae60;font-weight:700;">-9.66% </td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Baume Lèvres Nourrissant</td>
+            <td class="price">61.54 €</td>
+            <td class="price">61.36 €</td>
+            <td style="color:#f39c12;font-weight:700;">-0.29% </td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Gel Nettoyant Doux</td>
+            <td class="price">32.77 €</td>
+            <td class="price">33.07 €</td>
+            <td style="color:#f39c12;font-weight:700;">+0.92% </td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td><span class="cat-badge">Soin Visage</span></td>
+            <td>Lotion Tonique Rose</td>
+            <td class="price">72.23 €</td>
+            <td class="price">61.52 €</td>
+            <td style="color:#27ae60;font-weight:700;">-14.83% </td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Foundation Longue Tenue</td>
+            <td class="price">46.65 €</td>
+            <td class="price">48.45 €</td>
+            <td style="color:#f39c12;font-weight:700;">+3.86% </td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Rouge à Lèvres Velvet</td>
+            <td class="price">26.63 €</td>
+            <td class="price">23.75 €</td>
+            <td style="color:#27ae60;font-weight:700;">-10.81% </td>
+        </tr>
+        <tr>
+            <td>13</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Mascara Volume</td>
+            <td class="price">53.16 €</td>
+            <td class="price">50.02 €</td>
+            <td style="color:#27ae60;font-weight:700;">-5.91% </td>
+        </tr>
+        <tr>
+            <td>14</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Palette Yeux Smoky</td>
+            <td class="price">15.99 €</td>
+            <td class="price">14.01 €</td>
+            <td style="color:#27ae60;font-weight:700;">-12.38% </td>
+        </tr>
+        <tr>
+            <td>15</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Highlighter Poudre</td>
+            <td class="price">48.44 €</td>
+            <td class="price">49.07 €</td>
+            <td style="color:#f39c12;font-weight:700;">+1.30% </td>
+        </tr>
+        <tr>
+            <td>16</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Blush Pêche</td>
+            <td class="price">46.71 €</td>
+            <td class="price">48.91 €</td>
+            <td style="color:#f39c12;font-weight:700;">+4.71% </td>
+        </tr>
+        <tr>
+            <td>17</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Liner Waterproof</td>
+            <td class="price">35.06 €</td>
+            <td class="price">39.01 €</td>
+            <td style="color:#e74c3c;font-weight:700;">+11.27% <span class="badge alert-badge">ALERTE</span></td>
+        </tr>
+        <tr>
+            <td>18</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>BB Cream SPF20</td>
+            <td class="price">28.28 €</td>
+            <td class="price">28.25 €</td>
+            <td style="color:#f39c12;font-weight:700;">-0.11% </td>
+        </tr>
+        <tr>
+            <td>19</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Correcteur HD</td>
+            <td class="price">47.66 €</td>
+            <td class="price">48.47 €</td>
+            <td style="color:#f39c12;font-weight:700;">+1.70% </td>
+        </tr>
+        <tr>
+            <td>20</td>
+            <td><span class="cat-badge">Maquillage</span></td>
+            <td>Poudre Libre</td>
+            <td class="price">49.05 €</td>
+            <td class="price">49.34 €</td>
+            <td style="color:#f39c12;font-weight:700;">+0.59% </td>
+        </tr>
+        <tr>
+            <td>21</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Eau de Parfum Floral</td>
+            <td class="price">94.89 €</td>
+            <td class="price">81.83 €</td>
+            <td style="color:#27ae60;font-weight:700;">-13.76% </td>
+        </tr>
+        <tr>
+            <td>22</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Cologne Boisée 100ml</td>
+            <td class="price">54.37 €</td>
+            <td class="price">50.46 €</td>
+            <td style="color:#27ae60;font-weight:700;">-7.19% </td>
+        </tr>
+        <tr>
+            <td>23</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Brume Corps Vanille</td>
+            <td class="price">41.78 €</td>
+            <td class="price">38.14 €</td>
+            <td style="color:#27ae60;font-weight:700;">-8.71% </td>
+        </tr>
+        <tr>
+            <td>24</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Parfum Intense 50ml</td>
+            <td class="price">43.59 €</td>
+            <td class="price">40.32 €</td>
+            <td style="color:#27ae60;font-weight:700;">-7.50% </td>
+        </tr>
+        <tr>
+            <td>25</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Roll-On Musc</td>
+            <td class="price">89.03 €</td>
+            <td class="price">84.45 €</td>
+            <td style="color:#27ae60;font-weight:700;">-5.14% </td>
+        </tr>
+        <tr>
+            <td>26</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Coffret Miniatures</td>
+            <td class="price">66.47 €</td>
+            <td class="price">60.26 €</td>
+            <td style="color:#27ae60;font-weight:700;">-9.34% </td>
+        </tr>
+        <tr>
+            <td>27</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Eau Fraîche Agrumes</td>
+            <td class="price">57.69 €</td>
+            <td class="price">63.63 €</td>
+            <td style="color:#e74c3c;font-weight:700;">+10.30% <span class="badge alert-badge">ALERTE</span></td>
+        </tr>
+        <tr>
+            <td>28</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Parfum Nuit Orientale</td>
+            <td class="price">90.08 €</td>
+            <td class="price">91.38 €</td>
+            <td style="color:#f39c12;font-weight:700;">+1.44% </td>
+        </tr>
+        <tr>
+            <td>29</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Solid Perfume Rose</td>
+            <td class="price">49.55 €</td>
+            <td class="price">51.87 €</td>
+            <td style="color:#f39c12;font-weight:700;">+4.68% </td>
+        </tr>
+        <tr>
+            <td>30</td>
+            <td><span class="cat-badge">Parfum</span></td>
+            <td>Eau de Toilette Sport</td>
+            <td class="price">48.89 €</td>
+            <td class="price">46.57 €</td>
+            <td style="color:#f39c12;font-weight:700;">-4.75% </td>
+        </tr>
+        <tr>
+            <td>31</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Lait Corps Karité</td>
+            <td class="price">44.63 €</td>
+            <td class="price">45.65 €</td>
+            <td style="color:#f39c12;font-weight:700;">+2.29% </td>
+        </tr>
+        <tr>
+            <td>32</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Gommage Sucre</td>
+            <td class="price">29.49 €</td>
+            <td class="price">30.52 €</td>
+            <td style="color:#f39c12;font-weight:700;">+3.49% </td>
+        </tr>
+        <tr>
+            <td>33</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Huile Sèche Éclat</td>
+            <td class="price">39.50 €</td>
+            <td class="price">41.85 €</td>
+            <td style="color:#f39c12;font-weight:700;">+5.95% </td>
+        </tr>
+        <tr>
+            <td>34</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Crème Mains Intense</td>
+            <td class="price">18.02 €</td>
+            <td class="price">15.47 €</td>
+            <td style="color:#27ae60;font-weight:700;">-14.15% </td>
+        </tr>
+        <tr>
+            <td>35</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Beurre Corps Cacao</td>
+            <td class="price">21.04 €</td>
+            <td class="price">19.40 €</td>
+            <td style="color:#27ae60;font-weight:700;">-7.79% </td>
+        </tr>
+        <tr>
+            <td>36</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Sérum Anti-Cellulite</td>
+            <td class="price">17.38 €</td>
+            <td class="price">19.20 €</td>
+            <td style="color:#e74c3c;font-weight:700;">+10.47% <span class="badge alert-badge">ALERTE</span></td>
+        </tr>
+        <tr>
+            <td>37</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Crème Pieds Réparatrice</td>
+            <td class="price">40.67 €</td>
+            <td class="price">38.02 €</td>
+            <td style="color:#27ae60;font-weight:700;">-6.52% </td>
+        </tr>
+        <tr>
+            <td>38</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Lotion Auto-Bronzante</td>
+            <td class="price">32.94 €</td>
+            <td class="price">31.52 €</td>
+            <td style="color:#f39c12;font-weight:700;">-4.31% </td>
+        </tr>
+        <tr>
+            <td>39</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Gel Douche Aloe</td>
+            <td class="price">42.01 €</td>
+            <td class="price">40.91 €</td>
+            <td style="color:#f39c12;font-weight:700;">-2.62% </td>
+        </tr>
+        <tr>
+            <td>40</td>
+            <td><span class="cat-badge">Soin Corps</span></td>
+            <td>Bain Moussant Relaxant</td>
+            <td class="price">19.27 €</td>
+            <td class="price">17.66 €</td>
+            <td style="color:#27ae60;font-weight:700;">-8.35% </td>
+        </tr>
+        <tr>
+            <td>41</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Shampooing Kératine</td>
+            <td class="price">25.96 €</td>
+            <td class="price">23.91 €</td>
+            <td style="color:#27ae60;font-weight:700;">-7.90% </td>
+        </tr>
+        <tr>
+            <td>42</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Masque Nutrition Intense</td>
+            <td class="price">26.71 €</td>
+            <td class="price">29.18 €</td>
+            <td style="color:#f39c12;font-weight:700;">+9.25% </td>
+        </tr>
+        <tr>
+            <td>43</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Huile Argan</td>
+            <td class="price">20.78 €</td>
+            <td class="price">18.89 €</td>
+            <td style="color:#27ae60;font-weight:700;">-9.10% </td>
+        </tr>
+        <tr>
+            <td>44</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Après-Shampooing Lissant</td>
+            <td class="price">39.92 €</td>
+            <td class="price">39.42 €</td>
+            <td style="color:#f39c12;font-weight:700;">-1.25% </td>
+        </tr>
+        <tr>
+            <td>45</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Spray Thermoprotecteur</td>
+            <td class="price">10.91 €</td>
+            <td class="price">9.41 €</td>
+            <td style="color:#27ae60;font-weight:700;">-13.75% </td>
+        </tr>
+        <tr>
+            <td>46</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Sérum Anti-Frisottis</td>
+            <td class="price">11.51 €</td>
+            <td class="price">11.73 €</td>
+            <td style="color:#f39c12;font-weight:700;">+1.91% </td>
+        </tr>
+        <tr>
+            <td>47</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Shampooing Sec</td>
+            <td class="price">33.35 €</td>
+            <td class="price">32.15 €</td>
+            <td style="color:#f39c12;font-weight:700;">-3.60% </td>
+        </tr>
+        <tr>
+            <td>48</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Crème Coiffante</td>
+            <td class="price">10.03 €</td>
+            <td class="price">9.56 €</td>
+            <td style="color:#f39c12;font-weight:700;">-4.69% </td>
+        </tr>
+        <tr>
+            <td>49</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Traitement Color-Protect</td>
+            <td class="price">39.88 €</td>
+            <td class="price">39.60 €</td>
+            <td style="color:#f39c12;font-weight:700;">-0.70% </td>
+        </tr>
+        <tr>
+            <td>50</td>
+            <td><span class="cat-badge">Cheveux</span></td>
+            <td>Ampuoles Chute Cheveux</td>
+            <td class="price">39.07 €</td>
+            <td class="price">42.29 €</td>
+            <td style="color:#f39c12;font-weight:700;">+8.24% </td>
+        </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  Bachelor Business &amp; Data · Automated Market Intelligence · Dynamic Pricing Simulation
+</footer>
+
+<script>
+const ctx = document.getElementById('barChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ["Soin Visage", "Maquillage", "Parfum", "Soin Corps", "Cheveux"],
+    datasets: [
+      {
+        label: 'Prix moyen Concurrent (€)',
+        data: [50.76, 39.76, 63.63, 30.49, 25.81],
+        backgroundColor: 'rgba(233,69,96,0.7)',
+        borderColor: '#e94560',
+        borderWidth: 2,
+        borderRadius: 6,
+      },
+      {
+        label: 'Notre prix moyen (€)',
+        data: [46.85, 39.93, 60.89, 30.02, 25.61],
+        backgroundColor: 'rgba(126,200,227,0.7)',
+        borderColor: '#7ec8e3',
+        borderWidth: 2,
+        borderRadius: 6,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color:'#ccc' } },
+      tooltip: { callbacks: { label: ctx => ctx.parsed.y.toFixed(2) + ' €' } }
+    },
+    scales: {
+      x: { ticks: { color:'#aaa' }, grid: { color:'#2a2a40' } },
+      y: {
+        ticks: { color:'#aaa', callback: v => v + ' €' },
+        grid: { color:'#2a2a40' }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
